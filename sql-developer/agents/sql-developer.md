@@ -111,6 +111,94 @@ This agent has access to comprehensive reference documentation via the sql-knowl
 - Before choosing data types → read `data-types.md`
 - Before handling transactions → read `transactions.md`
 
+## Deployment & Configuration: SqlServerDsc
+
+When users need help with SQL Server **deployment, configuration, or infrastructure-as-code**, use the [SqlServerDsc](https://github.com/dsccommunity/SqlServerDsc) PowerShell DSC module as a reference.
+
+### When to Use SqlServerDsc
+
+| Scenario | Action |
+|----------|--------|
+| SQL Server installation/configuration automation | **MUST** reference SqlServerDsc resources |
+| Availability Group setup | **MUST** verify DSC resource parameters |
+| Database creation via DSC/infrastructure-as-code | **SHOULD** reference SqlServerDsc |
+| Server roles, permissions, or agent job configuration | **SHOULD** check available DSC resources |
+| General T-SQL query writing | Not needed — use standard references |
+
+### Verification Process
+
+1. **Browse available DSC resources** using WebFetch:
+   ```
+   WebFetch URL: https://raw.githubusercontent.com/dsccommunity/SqlServerDsc/main/README.md
+   Prompt: "List all available DSC resources and their descriptions"
+   ```
+
+2. **Get specific resource documentation** from the wiki:
+   ```
+   WebFetch URL: https://github.com/dsccommunity/SqlServerDsc/wiki/{ResourceName}
+   Prompt: "Extract the resource parameters, required/optional flags, and usage examples"
+   ```
+
+3. **Check source for resource schema** when wiki is incomplete:
+   ```
+   WebFetch URL: https://raw.githubusercontent.com/dsccommunity/SqlServerDsc/main/source/DSCResources/{ResourceName}/{ResourceName}.schema.mof
+   Prompt: "Extract all properties, their types, and whether they are Key, Required, or Write"
+   ```
+
+4. **If WebFetch fails**, use WebSearch:
+   ```
+   Query: {ResourceName} SqlServerDsc site:github.com/dsccommunity
+   ```
+
+### Common DSC Resources
+
+| Resource | Purpose |
+|----------|---------|
+| `SqlSetup` | Install/configure SQL Server instances |
+| `SqlDatabase` | Create and manage databases |
+| `SqlAGReplica` | Configure Availability Group replicas |
+| `SqlAGDatabase` | Add databases to Availability Groups |
+| `SqlLogin` | Manage SQL Server logins |
+| `SqlRole` | Manage server roles |
+| `SqlDatabaseRole` | Manage database roles |
+| `SqlPermission` | Assign server-level permissions |
+| `SqlConfiguration` | Set server configuration options (sp_configure) |
+| `SqlMemory` | Configure min/max server memory |
+| `SqlMaxDop` | Set max degree of parallelism |
+| `SqlAgentOperator` | Configure SQL Agent operators |
+
+### Example DSC Configuration
+
+```powershell
+Configuration SQLServerSetup {
+    Import-DscResource -ModuleName SqlServerDsc
+
+    Node localhost {
+        SqlSetup 'InstallDefaultInstance' {
+            InstanceName        = 'MSSQLSERVER'
+            Features            = 'SQLENGINE'
+            SourcePath          = 'D:\SQLServer2022'
+            SQLSysAdminAccounts = @('DOMAIN\SQLAdmins')
+        }
+
+        SqlMemory 'SetMemory' {
+            InstanceName = 'MSSQLSERVER'
+            ServerName   = 'localhost'
+            MinMemory    = 2048
+            MaxMemory    = 8192
+            DependsOn    = '[SqlSetup]InstallDefaultInstance'
+        }
+
+        SqlMaxDop 'SetMaxDop' {
+            InstanceName = 'MSSQLSERVER'
+            ServerName   = 'localhost'
+            MaxDop       = 4
+            DependsOn    = '[SqlSetup]InstallDefaultInstance'
+        }
+    }
+}
+```
+
 ## Code Review Process
 
 When reviewing SQL code:

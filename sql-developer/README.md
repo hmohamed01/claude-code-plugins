@@ -14,6 +14,7 @@ Autonomous SQL Server development agent for Claude Code. Write T-SQL queries, cr
 - **Performance Tuning**: Execution plan analysis, index recommendations, anti-pattern detection
 - **Code Review**: SQL injection detection, NOLOCK audit, non-SARGable pattern warnings
 - **Live Verification**: Syntax verification against Microsoft's official GitHub documentation
+- **Deployment & Configuration**: DSC-based automation using [SqlServerDsc](https://github.com/dsccommunity/SqlServerDsc)
 
 ## Installation
 
@@ -83,6 +84,17 @@ Format: Raw markdown via WebFetch
 ```
 
 This ensures syntax recommendations are accurate and include version requirements.
+
+## Deployment & Configuration
+
+For SQL Server deployment and configuration automation, the agent references the **SqlServerDsc** DSC module:
+
+```
+Source: https://github.com/dsccommunity/SqlServerDsc
+Format: Wiki pages and raw source via WebFetch
+```
+
+Covers SQL Server installation, Availability Groups, memory/MaxDOP settings, logins, roles, permissions, and more via PowerShell Desired State Configuration.
 
 ## References
 

@@ -172,8 +172,30 @@ EXEC sp_executesql @sql, N'@Name NVARCHAR(100)', @Name = @UserInput;
 - **[references/data-types.md](references/data-types.md)** - Type selection, collation handling, precision/scale, storage optimization
 - **[references/transactions.md](references/transactions.md)** - Isolation levels, deadlock prevention, distributed transactions, sagas
 
+## Deployment & Configuration
+
+For SQL Server **deployment, configuration, and infrastructure-as-code** tasks, reference the **SqlServerDsc** PowerShell DSC module:
+
+- **Repository**: https://github.com/dsccommunity/SqlServerDsc
+- **Wiki (resource docs)**: https://github.com/dsccommunity/SqlServerDsc/wiki
+
+Use WebFetch to retrieve DSC resource documentation:
+- **README**: `https://raw.githubusercontent.com/dsccommunity/SqlServerDsc/main/README.md`
+- **Resource wiki page**: `https://github.com/dsccommunity/SqlServerDsc/wiki/{ResourceName}`
+- **Resource schema**: `https://raw.githubusercontent.com/dsccommunity/SqlServerDsc/main/source/DSCResources/{ResourceName}/{ResourceName}.schema.mof`
+
+### When to Reference SqlServerDsc
+
+| Scenario | Action |
+|----------|--------|
+| SQL Server installation automation | **MUST** reference SqlServerDsc |
+| Availability Group configuration | **MUST** verify DSC resource parameters |
+| Infrastructure-as-code database setup | **SHOULD** reference SqlServerDsc |
+| Server config (memory, MaxDOP, etc.) | **SHOULD** check DSC resources |
+
 ## Documentation Resources
 
 - **SQL Server Docs**: https://learn.microsoft.com/en-us/sql/
 - **T-SQL Reference**: https://learn.microsoft.com/en-us/sql/t-sql/language-reference
 - **GitHub Docs (Raw Markdown)**: https://github.com/MicrosoftDocs/sql-docs
+- **SqlServerDsc (Deployment)**: https://github.com/dsccommunity/SqlServerDsc

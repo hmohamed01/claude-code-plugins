@@ -16,6 +16,7 @@ This plugin provides an autonomous SQL Server development agent for Claude Code.
 - **Syntax Verification**: Agent uses WebFetch/WebSearch to verify T-SQL syntax against official Microsoft docs on GitHub
 - **Pattern Detection**: Hooks warn about unsafe SQL patterns (injection, NOLOCK abuse, missing error handling)
 - **Comprehensive Knowledge**: Includes reference docs for patterns, performance, security, data types, and transactions
+- **Deployment & Configuration**: References SqlServerDsc DSC module for infrastructure-as-code and SQL Server automation
 
 ## Structure
 

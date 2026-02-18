@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2026-02-18] - SQL Developer DSC Support
+
+### Added
+- **sql-developer** v0.1.2 - Added SqlServerDsc resource for deployment and configuration work
+  - Agent references SqlServerDsc DSC module via WebFetch (wiki, README, schema.mof)
+  - Covers SQL Server installation, Availability Groups, memory, MaxDOP, logins, roles, permissions
+  - Skill updated with DSC documentation sources and verification guidance
+
 ## [2026-02-03] - SQL Developer Fix
 
 ### Fixed
@@ -104,4 +112,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | swift-developer | 0.3.1 | 2026-01-05 |
 | rust-developer | 0.2.1 | 2026-01-10 |
 | powershell-developer | 0.1.1 | 2026-02-03 |
-| sql-developer | 0.1.1 | 2026-02-03 |
+| sql-developer | 0.1.2 | 2026-02-03 |

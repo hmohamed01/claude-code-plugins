@@ -31,9 +31,9 @@
     {
       "name": "sql-developer",
       "source": "./sql-developer",
-      "description": "Autonomous SQL Server development agent for T-SQL queries, stored procedures, performance tuning, and code review with Microsoft documentation verification. Invoke with /sql-developer",
-      "version": "0.1.1",
-      "keywords": ["sql", "sql-server", "t-sql", "database", "queries", "stored-procedures", "performance", "optimization"]
+      "description": "Autonomous SQL Server development agent for T-SQL queries, stored procedures, performance tuning, code review, and DSC-based deployment with live documentation verification. Invoke with /sql-developer",
+      "version": "0.1.2",
+      "keywords": ["sql", "sql-server", "t-sql", "database", "queries", "stored-procedures", "performance", "optimization", "dsc", "deployment"]
     }
   ]
 }

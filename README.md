@@ -16,7 +16,7 @@ A collection of plugins for [Claude Code](https://claude.ai/code) that extend it
 | [swift-developer](./swift-developer) | `/swift-developer:swift-developer` | Autonomous Swift development agent for iOS/macOS apps, Swift packages, SwiftUI, and Swift 6 concurrency |
 | [rust-developer](./rust-developer) | `/rust-developer:rust-developer` | Comprehensive Rust development with cargo, clippy, async patterns, WebAssembly, and framework support |
 | [powershell-developer](./powershell-developer) | `/powershell-developer:powershell-developer` | PowerShell scripts, modules, Windows Forms/WPF GUIs, and automation with Gallery verification |
-| [sql-developer](./sql-developer) | `/sql-developer:sql-developer` | T-SQL queries, stored procedures, performance tuning, and code review with Microsoft docs verification |
+| [sql-developer](./sql-developer) | `/sql-developer:sql-developer` | T-SQL queries, stored procedures, performance tuning, code review, and DSC-based deployment with live docs verification |
 
 ## Quick Start
 
