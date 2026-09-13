@@ -42,6 +42,30 @@ claude-code-plugins/
 - **Independence**: Plugins should be self-contained and not depend on other plugins in this repo
 - **Changelog updates**: When adding or modifying plugins, update `CHANGELOG.md` with the changes under a new dated section
 
+## Version Bumps
+
+A plugin's version lives in **two** files, and both must be updated together:
+
+1. `<plugin-name>/.claude-plugin/plugin.json` — what the plugin reports about itself
+2. `.claude-plugin/marketplace.json` — the entry in the root manifest, under `plugins[]`
+
+**Only the marketplace entry drives updates for installed users.** Bumping `plugin.json`
+alone is a silent no-op: the change ships to the repo but nobody's `/plugins` update
+picks it up, and the version mismatch is invisible in the diff because the two files sit
+in different directories.
+
+Any change worth a version bump is also worth checking the plugin's `description` and
+`keywords` in `marketplace.json` — those are duplicated from `plugin.json` too and drift
+the same way.
+
+Verify parity before pushing:
+
+```bash
+python3 -c "import json; d=json.load(open('.claude-plugin/marketplace.json')); [print(p['name'], p['version'], json.load(open(p['source']+'/.claude-plugin/plugin.json'))['version']) for p in d['plugins']]"
+```
+
+Every row must show the same version twice.
+
 ## Commands
 
 Common operations for plugin development:
