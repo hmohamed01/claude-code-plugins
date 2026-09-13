@@ -65,6 +65,7 @@ The `powershell-knowledge` skill includes:
 - Function design patterns
 - GUI development reference (Windows Forms, WPF)
 - PowerShellGet cmdlet reference
+- Documentation routing map for the four MicrosoftDocs repositories
 - Utility scripts for Gallery searches
 
 ### Hooks
@@ -81,6 +82,7 @@ Pre-write hooks warn about:
 
 | Topic | Description |
 |-------|-------------|
+| `references/doc-sources.md` | Documentation routing, raw URL maps, 404 troubleshooting |
 | `references/best-practices.md` | Naming, parameters, pipeline, error handling |
 | `references/gui-development.md` | Windows Forms, WPF, controls, events |
 | `references/powershellget.md` | Find, install, update, publish modules |

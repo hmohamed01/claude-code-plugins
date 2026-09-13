@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2026-09-12] - PowerShell Developer Documentation Lookup
+
+### Added
+- **powershell-developer** v0.2.0 - Synced with powershell-expert skill v1.2.0
+  - `references/doc-sources.md` - routing map for all four MicrosoftDocs repositories, with verified URL templates, module inventories, case-sensitivity rules, and a 404 troubleshooting table
+  - Agent now constructs raw `raw.githubusercontent.com` markdown URLs directly instead of searching for rendered Learn pages
+  - Version-selection policy: pin the PowerShell edition from context; with no signal fetch both `7.5` and `5.1` and state parameter differences
+  - Five-stage fallback chain (raw markdown → GitHub contents API → Learn → WebSearch → local `Get-Help`)
+  - PSResourceGet cmdlets with no legacy equivalent documented in `powershellget.md`
+
+### Changed
+- **powershell-developer** agent: "Module Verification" section reworked into "Documentation Lookup"; output format now reports which sources were fetched and any cross-edition difference found
+
+### Fixed
+- `Save-PSResource -IncludeXml` was documented as including dependencies; it includes the PSGetModuleInfo.xml metadata file
+- `Search-Gallery.ps1` passed `-Type` and `-Prerelease` to `Find-Module`, which accepts neither; the legacy path now uses `Find-Script` for scripts and `-AllowPrerelease`
+- `Search-Gallery.ps1` left `$useLegacy` unassigned when PSResourceGet was present, failing under `Set-StrictMode`
+- `Ensure-Module` example renamed to `Initialize-RequiredModule` — `Ensure` is not an approved verb
+
 ## [2026-02-18] - SQL Developer DSC Support
 
 ### Added
