@@ -27,6 +27,7 @@ echo_error() {
     echo -e "${RED}Error:${NC} $1" >&2
 }
 
+# Check prerequisites
 check_command() {
     if ! command -v "$1" &> /dev/null; then
         echo_error "$1 is not installed."
@@ -59,11 +60,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 if $USE_XCODE; then
+    # Check xcodebuild is available
     if ! check_command xcodebuild "xcode-select --install"; then
         exit 1
     fi
 
+    # xcodebuild mode
     if [[ -z "$WORKSPACE" ]]; then
+        # Try to find workspace
         WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" 2>/dev/null | head -1)
         if [[ -z "$WORKSPACE" ]]; then
             PROJECT=$(find . -maxdepth 1 -name "*.xcodeproj" 2>/dev/null | head -1)
@@ -74,7 +78,8 @@ if $USE_XCODE; then
                     -scheme "${SCHEME:-$(basename "$PROJECT" .xcodeproj)}" \
                     -destination "$DESTINATION" \
                     ${COVERAGE:+-enableCodeCoverage YES} 2>&1)
-
+                
+                # Use xcpretty if available, otherwise plain output
                 if command -v xcpretty &> /dev/null; then
                     echo "$OUTPUT" | xcpretty || echo "$OUTPUT"
                 else
@@ -92,7 +97,8 @@ if $USE_XCODE; then
             -scheme "${SCHEME:-$(basename "$WORKSPACE" .xcworkspace)}" \
             -destination "$DESTINATION" \
             ${COVERAGE:+-enableCodeCoverage YES} 2>&1)
-
+        
+        # Use xcpretty if available, otherwise plain output
         if command -v xcpretty &> /dev/null; then
             echo "$OUTPUT" | xcpretty || echo "$OUTPUT"
         else
@@ -104,16 +110,19 @@ if $USE_XCODE; then
         exit 1
     fi
 else
+    # Check swift is available
     if ! check_command swift "Install Xcode Command Line Tools: xcode-select --install"; then
         exit 1
     fi
 
+    # swift test mode
     echo_step "Running: swift test $VERBOSE $PARALLEL $COVERAGE $FILTER"
     if ! swift test $VERBOSE $PARALLEL $COVERAGE $FILTER; then
         echo_error "Tests failed"
         exit 1
     fi
 
+    # Show coverage report if enabled
     if [[ -n "$COVERAGE" ]]; then
         echo ""
         echo "Coverage report:"

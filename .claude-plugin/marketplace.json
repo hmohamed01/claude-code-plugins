@@ -11,8 +11,8 @@
       "name": "swift-developer",
       "source": "./swift-developer",
       "description": "Autonomous Swift development agent for iOS/macOS apps, Swift packages, SwiftUI, and Swift 6 concurrency. Invoke with /swift-developer",
-      "version": "0.3.1",
-      "keywords": ["swift", "ios", "macos", "swiftui", "xcode", "concurrency"]
+      "version": "0.4.0",
+      "keywords": ["swift", "ios", "macos", "swiftui", "xcode", "concurrency", "testing"]
     },
     {
       "name": "rust-developer",

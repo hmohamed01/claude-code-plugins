@@ -56,12 +56,13 @@ done
 # Check Swift version compatibility
 INSTALLED_SWIFT_VERSION=$(swift --version 2>/dev/null | grep -oE 'Swift version [0-9]+\.[0-9]+' | grep -oE '[0-9]+\.[0-9]+' | head -1)
 if [[ -n "$INSTALLED_SWIFT_VERSION" ]]; then
+    # Compare versions (basic major.minor comparison)
     INSTALLED_MAJOR="${INSTALLED_SWIFT_VERSION%%.*}"
     INSTALLED_MINOR="${INSTALLED_SWIFT_VERSION#*.}"
-    INSTALLED_MINOR="${INSTALLED_MINOR%%.*}"
+    INSTALLED_MINOR="${INSTALLED_MINOR%%.*}"  # Remove any patch version
     REQUESTED_MAJOR="${SWIFT_VERSION%%.*}"
     REQUESTED_MINOR="${SWIFT_VERSION#*.}"
-    REQUESTED_MINOR="${REQUESTED_MINOR%%.*}"
+    REQUESTED_MINOR="${REQUESTED_MINOR%%.*}"  # Remove any patch version
 
     if [[ "$REQUESTED_MAJOR" -gt "$INSTALLED_MAJOR" ]] || \
        [[ "$REQUESTED_MAJOR" -eq "$INSTALLED_MAJOR" && "$REQUESTED_MINOR" -gt "$INSTALLED_MINOR" ]]; then
@@ -86,6 +87,7 @@ if [[ ! "$NAME" =~ ^[a-zA-Z][a-zA-Z0-9_-]*$ ]]; then
 fi
 
 # Warn about naming conventions
+# PascalCase: starts with uppercase, contains at least one lowercase (unless single char)
 if [[ ! "$NAME" =~ ^[A-Z][a-zA-Z0-9]*$ ]] || [[ ${#NAME} -gt 1 && ! "$NAME" =~ [a-z] ]]; then
     echo_warning "Package name '$NAME' doesn't follow Swift PascalCase convention (e.g., 'NetworkKit', 'MyPackage')."
     echo "         This is valid but unconventional for Swift packages."
@@ -118,11 +120,13 @@ cd "$NAME"
 if [[ -n "$PLATFORMS" ]]; then
     echo_step "Adding platform support: $PLATFORMS"
 
+    # Build platforms array
     PLATFORM_ARRAY=""
     [[ "$PLATFORMS" == *"iOS"* ]] && PLATFORM_ARRAY="${PLATFORM_ARRAY}.iOS(.v15), "
     [[ "$PLATFORMS" == *"macOS"* ]] && PLATFORM_ARRAY="${PLATFORM_ARRAY}.macOS(.v13), "
     PLATFORM_ARRAY="${PLATFORM_ARRAY%, }"
 
+    # Insert platforms into Package.swift after 'name:'
     sed -i '' "s/name: \"$NAME\"/name: \"$NAME\",\n    platforms: [$PLATFORM_ARRAY]/" Package.swift
 fi
 
@@ -143,10 +147,11 @@ DerivedData/
 Package.resolved
 EOF
 
-# Add SwiftFormat config
+# Add SwiftFormat config (use asset if available, otherwise create inline)
 if [[ -n "$ASSETS_DIR" && -f "$ASSETS_DIR/.swiftformat" ]]; then
     echo_step "Using SwiftFormat config from assets..."
     cp "$ASSETS_DIR/.swiftformat" .swiftformat
+    # Update swiftversion if different
     if [[ "$SWIFT_VERSION" != "5.10" ]]; then
         sed -i '' "s/--swiftversion 5.10/--swiftversion $SWIFT_VERSION/" .swiftformat 2>/dev/null || \
         sed -i '' "s/--swiftversion .*/--swiftversion $SWIFT_VERSION/" .swiftformat 2>/dev/null || true
@@ -168,7 +173,7 @@ else
 EOF
 fi
 
-# Add SwiftLint config
+# Add SwiftLint config (use asset if available, otherwise create inline)
 if [[ -n "$ASSETS_DIR" && -f "$ASSETS_DIR/.swiftlint.yml" ]]; then
     echo_step "Using SwiftLint config from assets..."
     cp "$ASSETS_DIR/.swiftlint.yml" .swiftlint.yml

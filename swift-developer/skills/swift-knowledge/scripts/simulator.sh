@@ -57,6 +57,7 @@ case $CMD in
         NAME="${1:?Usage: simulator.sh boot <name>}"
         echo_step "Booting: $NAME"
         if ! xcrun simctl boot "$NAME" 2>/dev/null; then
+            # Check if already booted or if there's an error
             if xcrun simctl list devices | grep -q "$NAME.*Booted"; then
                 echo "         Simulator '$NAME' is already booted"
             else

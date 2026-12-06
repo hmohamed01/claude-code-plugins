@@ -177,7 +177,7 @@ struct AppView: View {
 // Programmatic navigation
 struct HomeView: View {
     @Binding var path: NavigationPath
-
+    
     var body: some View {
         List {
             Button("Go to Settings") {
@@ -189,6 +189,16 @@ struct HomeView: View {
         }
     }
 }
+
+// Deep linking
+extension AppView {
+    func handleDeepLink(_ url: URL) {
+        // Parse URL and navigate
+        if url.pathComponents.contains("settings") {
+            navigationPath.append(AppRoute.settings)
+        }
+    }
+}
 ```
 
 ### Coordinator Pattern
@@ -197,19 +207,50 @@ struct HomeView: View {
 @MainActor
 class NavigationCoordinator: ObservableObject {
     @Published var path = NavigationPath()
-
+    
     func navigate(to route: AppRoute) {
         path.append(route)
     }
-
+    
     func pop() {
         if !path.isEmpty {
             path.removeLast()
         }
     }
-
+    
     func popToRoot() {
         path.removeLast(path.count)
+    }
+}
+
+// Usage in ViewModel
+@Observable
+class HomeViewModel {
+    private let coordinator: NavigationCoordinator
+    
+    init(coordinator: NavigationCoordinator) {
+        self.coordinator = coordinator
+    }
+    
+    func showDetail(for item: Item) {
+        coordinator.navigate(to: .itemDetail(item.id))
+    }
+}
+```
+
+### NavigationView (iOS 13-15)
+
+```swift
+struct ContentView: View {
+    var body: some View {
+        NavigationView {
+            List {
+                NavigationLink(destination: DetailView()) {
+                    Text("Item 1")
+                }
+            }
+            .navigationTitle("Items")
+        }
     }
 }
 ```
@@ -243,6 +284,19 @@ class NetworkService {
         return try decoder.decode(T.self, from: data)
     }
 
+    func post<T: Decodable, Body: Encodable>(_ type: T.Type, to endpoint: String, body: Body) async throws -> T {
+        let url = baseURL.appendingPathComponent(endpoint)
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.addAuthHeader()
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response)
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
     private func validateResponse(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else {
             throw NetworkError.invalidResponse
@@ -268,6 +322,14 @@ enum NetworkError: LocalizedError {
         case .notFound: "Not found"
         case .serverError: "Server error"
         case .unknown(let code): "HTTP \(code)"
+        }
+    }
+}
+
+extension URLRequest {
+    mutating func addAuthHeader() {
+        if let token = KeychainManager.shared.getToken() {
+            setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
     }
 }
@@ -417,6 +479,42 @@ struct ListView: View {
     func addItem() {
         let item = Item(name: "New")
         modelContext.insert(item)
+    }
+}
+```
+
+---
+
+## Combine Integration
+
+```swift
+import Combine
+
+class SearchViewModel: ObservableObject {
+    @Published var searchText = ""
+    @Published var results: [SearchResult] = []
+    @Published var isSearching = false
+
+    private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        $searchText
+            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+            .removeDuplicates()
+            .filter { !$0.isEmpty }
+            .handleEvents(receiveOutput: { [weak self] _ in
+                self?.isSearching = true
+            })
+            .flatMap { query in
+                SearchService.shared.search(query: query)
+                    .catch { _ in Just([]) }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] results in
+                self?.results = results
+                self?.isSearching = false
+            }
+            .store(in: &cancellables)
     }
 }
 ```

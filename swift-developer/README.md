@@ -21,12 +21,13 @@ Invoke the agent with a task on the same line:
 
 ### Apple Documentation Verification
 
-The agent uses `WebFetch` to verify code against official Apple documentation before implementing Swift language features. Since Apple's developer.apple.com is a JavaScript SPA that cannot be fetched programmatically, the agent uses GitHub-based sources instead:
+The agent uses `WebFetch` to verify code against official Apple documentation before implementing Swift language features. Since Apple's developer.apple.com is a JavaScript SPA that cannot be fetched programmatically, the agent fetches raw markdown from GitHub instead, falling back to `WebSearch` to locate a file when a URL fails:
 
 - **Swift Book**: Language guide and reference manual
-- **Swift Testing**: Modern testing framework (`@Test`, `#expect`)
+- **Swift Testing**: Modern testing framework (`@Test`, `#expect`), all 23 documentation pages
 - **Swift Evolution**: Latest language proposals
 - **Swift Async Algorithms**: Async sequence operations
+- **Swift Collections**: Additional data structures
 
 ### Unsafe Pattern Detection
 

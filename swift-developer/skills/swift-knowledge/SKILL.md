@@ -3,18 +3,240 @@ name: swift-knowledge
 description: >
   Comprehensive Swift development knowledge for iOS/macOS applications, Swift packages, and modern Swift patterns.
   Use when working with: (1) xcodebuild commands and Xcode projects, (2) Swift Package Manager,
-  (3) SwiftUI views and patterns, (4) Swift 6 concurrency (async/await, actors, Sendable),
+  (3) SwiftUI views and MVVM architecture, (4) Swift 6 concurrency (async/await, actors, Sendable),
   (5) XCTest and Swift Testing frameworks, (6) iOS simulator management with simctl,
-  (7) Code signing and app distribution, (8) SwiftFormat and SwiftLint configuration.
+  (7) Code signing and app distribution, (8) SwiftFormat and SwiftLint configuration,
+  (9) Core Data and SwiftData persistence.
 ---
 
-# Swift Development Knowledge
+# Swift Development
 
 ## Prerequisites
 
-- macOS with Xcode 15+ (Xcode 16+ for Swift 6)
+- macOS with Xcode 15+ installed (Xcode 16+ for Swift 6)
 - Xcode Command Line Tools: `xcode-select --install`
 - Verify: `xcodebuild -version` and `swift --version`
+
+## Quick Start
+
+### New Swift Package
+
+```bash
+# Use the included script for full setup
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/new_package.sh MyLibrary --type library --ios --macos
+
+# Or manually
+swift package init --type library --name MyLibrary
+```
+
+### Build and Test
+
+```bash
+# SPM packages
+swift build
+swift test
+
+# Xcode projects
+xcodebuild -workspace App.xcworkspace -scheme App \
+    -destination 'platform=iOS Simulator,name=iPhone 15' build
+
+# Use included script for common options
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/run_tests.sh --parallel --coverage
+```
+
+### Format and Lint
+
+```bash
+# Use included script
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/format_and_lint.sh Sources/
+
+# Check mode (CI)
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/format_and_lint.sh --check
+```
+
+### Simulator Management
+
+```bash
+# Use included script
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/simulator.sh list
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/simulator.sh boot "iPhone 15"
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/simulator.sh screenshot
+${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/scripts/simulator.sh dark
+```
+
+---
+
+## Core Workflows
+
+### Building iOS Apps
+
+```bash
+# Debug build for simulator
+xcodebuild -workspace App.xcworkspace -scheme App \
+    -destination 'platform=iOS Simulator,name=iPhone 15' \
+    build
+
+# Release archive
+xcodebuild archive \
+    -workspace App.xcworkspace -scheme App \
+    -archivePath ./build/App.xcarchive \
+    -configuration Release
+
+# Export IPA (use templates from assets/ExportOptions/)
+xcodebuild -exportArchive \
+    -archivePath ./build/App.xcarchive \
+    -exportPath ./build/export \
+    -exportOptionsPlist ${CLAUDE_PLUGIN_ROOT}/skills/swift-knowledge/assets/ExportOptions/app-store.plist
+```
+
+### Testing
+
+```bash
+# All tests
+xcodebuild test -workspace App.xcworkspace -scheme App \
+    -destination 'platform=iOS Simulator,name=iPhone 15'
+
+# Specific test
+xcodebuild test -only-testing:AppTests/MyTestClass/testMethod
+
+# With coverage
+xcodebuild test -enableCodeCoverage YES \
+    -resultBundlePath ./TestResults.xcresult
+```
+
+### App Installation
+
+```bash
+# Install on booted simulator
+xcrun simctl install booted ./Build/Products/Debug-iphonesimulator/App.app
+
+# Launch
+xcrun simctl launch booted com.company.app
+```
+
+---
+
+## Official Documentation
+
+### Reference Links (for humans)
+
+These are Apple's official documentation links for manual browsing:
+
+| Resource | URL |
+|----------|-----|
+| Swift Documentation | https://developer.apple.com/documentation/swift |
+| SwiftUI | https://developer.apple.com/documentation/swiftui |
+| Swift Concurrency | https://developer.apple.com/documentation/swift/concurrency |
+| Swift Testing | https://developer.apple.com/documentation/testing |
+
+> **Note**: Apple's documentation sites are JavaScript SPAs and cannot be fetched programmatically with WebFetch. Use GitHub-based sources below instead.
+
+### WebFetch-Compatible Sources (Raw GitHub URLs)
+
+Always use `raw.githubusercontent.com` URLs — regular `github.com` URLs return garbled HTML/JSON.
+
+Base URL prefix: `https://raw.githubusercontent.com/apple`
+
+**Swift Testing** (`/swift-testing/main/`):
+
+| Resource | Path |
+|----------|------|
+| README | `README.md` |
+| Defining Tests | `Sources/Testing/Testing.docc/DefiningTests.md` |
+| Organizing Tests | `Sources/Testing/Testing.docc/OrganizingTests.md` |
+| Expectations | `Sources/Testing/Testing.docc/Expectations.md` |
+| Parameterized Testing | `Sources/Testing/Testing.docc/ParameterizedTesting.md` |
+| Traits Overview | `Sources/Testing/Testing.docc/Traits.md` |
+| Trait Reference | `Sources/Testing/Testing.docc/Traits/Trait.md` |
+| Adding Tags | `Sources/Testing/Testing.docc/AddingTags.md` |
+| Adding Comments | `Sources/Testing/Testing.docc/AddingComments.md` |
+| Associating Bugs | `Sources/Testing/Testing.docc/AssociatingBugs.md` |
+| Bug Identifiers | `Sources/Testing/Testing.docc/BugIdentifiers.md` |
+| Attachments | `Sources/Testing/Testing.docc/Attachments.md` |
+| Enabling/Disabling Tests | `Sources/Testing/Testing.docc/EnablingAndDisabling.md` |
+| Limiting Execution Time | `Sources/Testing/Testing.docc/LimitingExecutionTime.md` |
+| Parallelization | `Sources/Testing/Testing.docc/Parallelization.md` |
+| Exit Testing | `Sources/Testing/Testing.docc/exit-testing.md` |
+| Known Issues | `Sources/Testing/Testing.docc/known-issues.md` |
+| Testing Async Code | `Sources/Testing/Testing.docc/testing-asynchronous-code.md` |
+| Testing for Errors | `Sources/Testing/Testing.docc/testing-for-errors-in-swift-code.md` |
+| Migrating from XCTest | `Sources/Testing/Testing.docc/MigratingFromXCTest.md` |
+| Vision & Design | `Documentation/Vision.md` |
+| CLI Debugging | `Documentation/CommandlineDebugging.md` |
+| Environment Variables | `Documentation/EnvironmentVariables.md` |
+
+**Other Swift Packages**:
+
+| Resource | Full Raw URL |
+|----------|-------------|
+| Swift Async Algorithms | `https://raw.githubusercontent.com/apple/swift-async-algorithms/main/README.md` |
+| Swift Collections | `https://raw.githubusercontent.com/apple/swift-collections/main/README.md` |
+
+**For Swift Evolution proposals**, construct the raw URL from the proposal number:
+`https://raw.githubusercontent.com/apple/swift-evolution/main/proposals/NNNN-proposal-name.md`
+
+Example: `https://raw.githubusercontent.com/apple/swift-evolution/main/proposals/0409-access-level-on-imports.md`
+
+**For directory discovery** (finding proposal numbers, doc file names): use `WebSearch` instead of `WebFetch` — directory listings on GitHub are not parseable.
+
+### When to Fetch Documentation
+
+Use `WebFetch` with raw GitHub URLs in these situations:
+
+1. **Swift Testing**: When you need details on `@Test`, `#expect`, `#require`, traits, or parameterized tests
+2. **Swift Evolution**: When checking accepted proposals for new language features
+3. **Framework Details**: When implementing features from Apple's open-source Swift packages
+4. **Uncertainty**: When you're unsure about current API patterns or best practices
+
+**URL conversion rule**: Replace `github.com/{owner}/{repo}/blob/{branch}/` with `raw.githubusercontent.com/{owner}/{repo}/{branch}/`
+
+**Fallback**: If `WebFetch` fails on a raw URL, use `WebSearch` with the query `site:github.com/apple {topic}` to discover the correct file path, then construct the raw URL.
+
+**Example prompt for WebFetch**: "Extract the main features, macros, and usage examples from this documentation"
+
+---
+
+## Reference Files
+
+Detailed documentation for specific topics:
+
+| Topic | File |
+|-------|------|
+| SwiftUI patterns | [references/swiftui-patterns.md](references/swiftui-patterns.md) |
+| Testing patterns | [references/testing-patterns.md](references/testing-patterns.md) |
+| Swift 6 concurrency | [references/concurrency.md](references/concurrency.md) |
+| Architecture patterns | [references/architecture.md](references/architecture.md) |
+| Best practices | [references/best-practices.md](references/best-practices.md) |
+| Swift Package Manager | [references/spm.md](references/spm.md) |
+| xcodebuild commands | [references/xcodebuild.md](references/xcodebuild.md) |
+| Simulator control | [references/simctl.md](references/simctl.md) |
+| Code signing | [references/code-signing.md](references/code-signing.md) |
+| CI/CD setup | [references/cicd.md](references/cicd.md) |
+| Troubleshooting | [references/troubleshooting.md](references/troubleshooting.md) |
+
+---
+
+## Included Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/new_package.sh` | Create new Swift package with config files |
+| `scripts/run_tests.sh` | Run tests with common options |
+| `scripts/format_and_lint.sh` | Format and lint Swift code |
+| `scripts/simulator.sh` | Quick simulator management |
+
+---
+
+## Asset Templates
+
+| Asset | Purpose |
+|-------|---------|
+| `assets/Package.swift.template` | Swift package template |
+| `assets/.swiftformat` | SwiftFormat configuration |
+| `assets/.swiftlint.yml` | SwiftLint configuration |
+| `assets/ExportOptions/` | Archive export plist templates |
+
+---
 
 ## Quick Reference
 
@@ -45,107 +267,4 @@ description: >
 -destination 'generic/platform=iOS'
 ```
 
-## Official Documentation
-
-For authoritative reference, use Apple's official Swift documentation from the GitHub swift-book repository.
-
-**IMPORTANT**: Apple's developer.apple.com uses a Single Page Application (SPA) that requires JavaScript, so WebFetch cannot extract content from it. Instead, use the raw GitHub URLs below which provide static markdown that WebFetch can process.
-
-### Swift Language Documentation (GitHub)
-
-Base URL: `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/`
-
-| Topic | URL |
-|-------|-----|
-| Concurrency | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Concurrency.md` |
-| Protocols | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Protocols.md` |
-| Generics | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Generics.md` |
-| Error Handling | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ErrorHandling.md` |
-| Closures | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Closures.md` |
-| Memory Safety | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/MemorySafety.md` |
-| Access Control | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AccessControl.md` |
-| Macros | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Macros.md` |
-| Opaque Types | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/OpaqueTypes.md` |
-| Initialization | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Initialization.md` |
-| Properties | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Properties.md` |
-| Methods | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/Methods.md` |
-| Attributes | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/Attributes.md` |
-| Types | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/Types.md` |
-| Declarations | `https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/Declarations.md` |
-
-Use `WebFetch` with these URLs to retrieve specific language feature details when implementing Swift code.
-
-**Note**: SwiftUI framework documentation is NOT available on GitHub. For SwiftUI-specific APIs, rely on the reference files in this skill and your training knowledge.
-
-### Additional GitHub Documentation Sources
-
-Beyond the Swift Book, these repositories provide authoritative documentation:
-
-| Repository | Use For | URL |
-|------------|---------|-----|
-| Swift Testing | Swift Testing framework (`@Test`, `#expect`) | `https://github.com/apple/swift-testing` |
-| Swift Evolution | Latest language proposals and features | `https://github.com/apple/swift-evolution/tree/main/proposals` |
-| Swift Compiler Docs | Compiler internals and ABI | `https://github.com/apple/swift/tree/main/docs` |
-| Swift Async Algorithms | Async sequences and algorithms | `https://github.com/apple/swift-async-algorithms` |
-
-**Example WebFetch URLs:**
-- Swift Testing: `https://raw.githubusercontent.com/apple/swift-testing/main/README.md`
-- Evolution Proposal: `https://raw.githubusercontent.com/apple/swift-evolution/main/proposals/0401-remove-property-wrapper-isolation.md`
-- Async Algorithms: `https://raw.githubusercontent.com/apple/swift-async-algorithms/main/README.md`
-
-## Reference Files
-
-Detailed documentation for specific topics:
-
-| Topic | File |
-|-------|------|
-| SwiftUI patterns | [references/swiftui-patterns.md](references/swiftui-patterns.md) |
-| Swift 6 concurrency | [references/concurrency.md](references/concurrency.md) |
-| Testing patterns | [references/testing-patterns.md](references/testing-patterns.md) |
-| Architecture patterns | [references/architecture.md](references/architecture.md) |
-| Best practices | [references/best-practices.md](references/best-practices.md) |
-| Swift Package Manager | [references/spm.md](references/spm.md) |
-| xcodebuild commands | [references/xcodebuild.md](references/xcodebuild.md) |
-| Simulator control | [references/simctl.md](references/simctl.md) |
-| Code signing | [references/code-signing.md](references/code-signing.md) |
-| CI/CD setup | [references/cicd.md](references/cicd.md) |
-| Troubleshooting | [references/troubleshooting.md](references/troubleshooting.md) |
-
-## Included Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `scripts/new_package.sh` | Create new Swift package with config files |
-| `scripts/run_tests.sh` | Run tests with common options |
-| `scripts/format_and_lint.sh` | Format and lint Swift code |
-| `scripts/simulator.sh` | Quick simulator management |
-
-Run scripts from the skill directory:
-```bash
-$CLAUDE_PLUGIN_ROOT/skills/swift-knowledge/scripts/new_package.sh MyPackage
-```
-
-## Asset Templates
-
-| Asset | Purpose |
-|-------|---------|
-| `assets/Package.swift.template` | Swift package manifest template |
-| `assets/.swiftformat` | SwiftFormat configuration |
-| `assets/.swiftlint.yml` | SwiftLint configuration |
-
-## Best Practices Summary
-
-### DO
-- Use SwiftUI + @Observable for iOS 17+ projects
-- Use async/await for all async operations
-- Store secrets in Keychain, not UserDefaults
-- Use `@MainActor` for UI-related code
-- Enable strict concurrency checking
-- Test on real devices before release
-
-### DON'T
-- Force unwrap without safety checks
-- Block main thread with sync operations
-- Store API keys in source code
-- Ignore Swift 6 concurrency warnings
-- Skip error handling
+---

@@ -79,6 +79,7 @@ if command -v swiftlint &> /dev/null; then
         if ! swiftlint --fix --path "$PATH_TO_CHECK" 2>&1; then
             echo_warning "SwiftLint auto-fix encountered errors"
         fi
+        # Run lint after fix to show remaining issues
         if ! swiftlint lint --path "$PATH_TO_CHECK" 2>&1; then
             HAS_ERRORS=1
         fi

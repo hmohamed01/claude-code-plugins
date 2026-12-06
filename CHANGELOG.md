@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2026-12-05] - Swift Developer Skill Sync and Agent Optimization
+
+### Changed
+- **swift-developer** v0.4.0 - Synced swift-knowledge skill with the standalone swift-development skill (`5d08064`)
+  - SKILL.md rebuilt from upstream: Quick Start and Core Workflows sections, raw-markdown map of all 23 Swift Testing documentation pages, Swift Evolution URL construction, `WebSearch` fallback for directory discovery
+  - `references/architecture.md` restored deep linking, coordinator usage, `NavigationView` (iOS 13-15), `POST` requests, and Combine integration examples
+  - Scripts restored to upstream versions (inline comments only; no behavior change)
+  - Agent documentation sources now use raw markdown URLs only, with URL-conversion and fallback rules
+  - Agent gains the `WebSearch` tool for the documentation fallback
+- **swift-developer** agent restructured for progressive disclosure
+  - Description cut from 2,069 to 422 characters: prose trigger summary, with worked scenarios moved to a "When to invoke" body section
+  - System prompt cut by roughly half: a "Before you... → Read" routing table replaces inline reference, script, and command listings
+  - Swift Book URL table compressed to a single URL template plus topic list
+  - Long files (`SKILL.md`, `architecture.md`) are read by section via Grep plus `offset`/`limit`; script usage is read from each script's header
+  - Agent now knows the write hook's blocked patterns, so it fixes a blocked write instead of retrying it
+
+### Removed
+- **swift-developer** `references/best-practices.md` plugin-only sections (Code Style, Error Handling, Memory Management, Concurrency, Testing) — not present in upstream
+- **swift-developer** agent's Swift Compiler Docs source — a `github.com` directory URL that WebFetch cannot parse
+- **swift-developer** agent's inline Swift 6 concurrency examples and xcodebuild/simctl command blocks — duplicated `concurrency.md`, `xcodebuild.md`, and `simctl.md`
+
 ## [2026-09-12] - PowerShell Developer Documentation Lookup
 
 ### Added
@@ -128,7 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Plugin | Current Version | Initial Release |
 |--------|-----------------|-----------------|
-| swift-developer | 0.3.1 | 2026-01-05 |
+| swift-developer | 0.4.0 | 2026-01-05 |
 | rust-developer | 0.2.1 | 2026-01-10 |
-| powershell-developer | 0.1.1 | 2026-02-03 |
+| powershell-developer | 0.2.0 | 2026-02-03 |
 | sql-developer | 0.1.2 | 2026-02-03 |
